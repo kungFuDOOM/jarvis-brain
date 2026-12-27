@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#02060c">
+<meta name="description" content="A holographic HUD that simulates Jarvis, the lead bot for kungFuDOOM, and its 36 teammate bots. Simulated, not live data.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>JARVIS · Brain</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2302060c'/%3E%3Cg fill='none' stroke='%2335cdff'%3E%3Ccircle cx='16' cy='16' r='11' stroke-width='2' stroke-dasharray='5 2.2'/%3E%3Ccircle cx='16' cy='16' r='6.500' stroke-width='1.500'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='3' fill='%23c9f3ff'/%3E%3C/svg%3E">
+<style>/*CSS*/</style>
+</head>
+<body class="booting">
+<canvas id="gl" aria-label="3D view of Jarvis and its bots. Use the roster to pick a bot from a list."></canvas>
+<div id="fx" aria-hidden="true"></div>
+<div id="labels" aria-hidden="true"></div>
+<svg id="leader" aria-hidden="true"><polyline/><circle r="3"/></svg>
+<div id="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<header id="top">
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle class="a" cx="20" cy="20" r="17"/><circle class="b" cx="20" cy="20" r="11.5"/><circle class="c" cx="20" cy="20" r="4.6"/></svg>
+    <div><h1 data-text="JARVIS">JARVIS</h1><p>Brain simulator</p></div>
+  </div>
+  <div class="clock"><time id="clock">00:00:00</time><span class="sim"><i></i>Simulated</span></div>
+</header>
+
+<section id="stats" class="panel" aria-label="Simulated signal">
+  <h2>Signal</h2>
+  <div class="stat"><b><span data-b="routed">00</span><small>/36</small></b><span>Routed</span></div>
+  <div class="stat"><b><span data-b="load">0</span><small>%</small></b><span>Load</span></div>
+  <div class="stat"><b><span data-b="flight">0</span></b><span>In flight</span></div>
+</section>
+
+<div id="signals">
+  <section class="panel" id="p-load">
+    <h2>Load over one cycle</h2>
+    <div class="chart"><svg viewBox="0 0 360 100" preserveAspectRatio="none" aria-hidden="true"><path class="area"/><path class="line"/></svg><i class="now"><b></b></i></div>
+    <div class="axis"><span>Start</span><span>Half</span><span>End</span></div>
+  </section>
+  <section class="panel" id="p-trace">
+    <h2>Routing trace</h2>
+    <ol id="trace"></ol>
+  </section>
+</div>
+
+<aside id="right">
+  <nav id="groups" class="panel" aria-label="Groups"><h2>Groups</h2></nav>
+  <article id="card" class="panel" aria-live="off" hidden>
+    <button class="x" data-act="close" aria-label="Close card"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="who"><span class="badge"></span><div><h3></h3><p class="grp"></p></div></div>
+    <p class="role"></p>
+    <div class="doing"><h4>Current activity</h4><p class="act"></p></div>
+    <div class="state">
+      <p class="status"><i></i><span class="st"></span><em class="eta"></em></p>
+      <ol class="legs"></ol>
+    </div>
+    <footer><span class="sim"><i></i>Simulated</span><div><button data-act="prev" aria-label="Previous bot"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-act="next" aria-label="Next bot"><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></footer>
+  </article>
+</aside>
+
+<section id="cycle" class="panel" aria-label="Thought cycle">
+  <button id="play" aria-label="Pause the thought cycle"><svg class="ico" viewBox="0 0 24 24"><path class="pause" d="M8.500 5v14M15.500 5v14"/><path class="go" d="M8 5l11 7-11 7z"/></svg></button>
+  <div class="track">
+    <p id="ticker"><b></b><span></span></p>
+    <div class="strip"><div id="ticks"></div><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Scrub the thought cycle"></div>
+  </div>
+</section>
+
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Roster" hidden>
+  <div class="veil" data-act="sheet-close"></div>
+  <div class="body panel">
+    <div class="tabs" role="tablist"><button role="tab" data-tab="roster" aria-selected="true">Roster</button><button role="tab" data-tab="signals" aria-selected="false">Signals</button><button class="x" data-act="sheet-close" aria-label="Close"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="roster"></div>
+    <div id="sheet-signals" hidden></div>
+    <p class="note">Everything here is simulated. No live data.</p>
+  </div>
+</div>
+
+<div id="boot"><div><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="a" cx="60" cy="60" r="54"/><circle class="b" cx="60" cy="60" r="44"/><circle class="c" cx="60" cy="60" r="34"/></svg><strong data-text="J.A.R.V.I.S.">J.A.R.V.I.S.</strong><p id="bootline">Waking the core</p><span class="prog"><i></i></span><small>Tap to skip</small></div></div>
+<noscript><p class="fatal">This simulator needs JavaScript and WebGL.</p></noscript>
+<script type="module">/*JS*/</script>
+</body>
+</html>

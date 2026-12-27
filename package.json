@@ -1,0 +1,16 @@
+{
+  "name": "jarvis-brain",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A holographic HUD simulator of Jarvis and its teammate bots. One offline page.",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "watch": "node tools/build.mjs --watch",
+    "check": "node tools/check.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.1",
+    "three": "0.186.1"
+  }
+}
